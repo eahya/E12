@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DREAMS OF ESRAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital@0;1&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#fdfaf5; --pearl:#fff; --blush:#f8dfe7; --rose:#f2b8c8;
+    --gold:#c9a86a; --ink:#6b5a5f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Amiri',serif; color:var(--ink);
+    background:radial-gradient(ellipse at 50% 20%, #fff 0%, var(--ivory) 45%, #f9ece f0 100%);
+    background:radial-gradient(ellipse at 50% 20%, #fff 0%, var(--ivory) 45%, #f7e6ec 100%);
+    overflow:hidden; min-height:100vh;
+  }
+  .en{font-family:'Cormorant Garamond',serif; font-style:italic; letter-spacing:.12em}
+
+  /* Scenes */
+  .scene{position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:24px; opacity:0; pointer-events:none; transition:opacity 1.2s ease; overflow-y:auto}
+  .scene.active{opacity:1; pointer-events:auto}
+  h1{font-family:'Cormorant Garamond',serif; font-weight:400; font-size:clamp(2.2rem,7vw,4.2rem); color:#b78d9a; letter-spacing:.2em}
+  p.lead{font-size:clamp(1.1rem,3vw,1.5rem); line-height:2; max-width:640px; color:var(--ink); white-space:pre-line}
+  .btn{margin-top:28px; background:transparent; border:1px solid var(--gold); color:#8e7448; padding:12px 30px;
+    border-radius:40px; font-family:'Amiri',serif; font-size:1.2rem; cursor:pointer; transition:all .4s;
+    box-shadow:0 0 18px rgba(255,240,200,.5)}
+  .btn:hover{background:rgba(255,255,255,.7); box-shadow:0 0 28px rgba(255,235,190,.9)}
+  .btn[hidden]{display:none}
+  .fade{opacity:0; transform:translateY(10px); transition:all 1.2s ease}
+  .fade.show{opacity:1; transform:none}
+
+  /* Lotus */
+  .lotus{width:min(60vw,300px); height:min(60vw,300px); position:relative; margin:0 auto}
+  .lotus svg{width:100%; height:100%; overflow:visible; filter:drop-shadow(0 0 22px rgba(255,236,200,.8))}
+  .lotus .p{transform-box:view-box; transform-origin:100px 150px; transition:transform 2s cubic-bezier(.2,.7,.2,1)}
+  .lotus .p.c{transform:rotate(var(--r)) scale(.35,.55)}
+  .lotus.open .p.c{transform:rotate(var(--r)) scale(1,1)}
+  .lotus .core{opacity:.35; transition:opacity 2s}
+  .lotus.open .core{opacity:1}
+  .glow{position:absolute; inset:-20%; border-radius:50%; background:radial-gradient(circle,rgba(255,240,205,.7),transparent 65%);
+    opacity:0; transition:opacity 2.5s; pointer-events:none}
+  .lotus.open .glow{opacity:1}
+  .title-glyph{margin-top:28px; font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,6vw,3.4rem);
+    letter-spacing:.35em; color:#b78d9a; opacity:0; transition:opacity 3s}
+  .title-glyph.show{opacity:1}
+
+  /* Garden */
+  .garden{display:grid; grid-template-columns:repeat(3,auto); gap:26px 34px; margin:18px 0}
+  .flower{width:86px; height:86px; border-radius:50%; border:none; cursor:pointer; position:relative;
+    background:radial-gradient(circle at 50% 40%, #fff 0 22%, #fbe6ec 48%, #f2c4d1 74%);
+    box-shadow:0 0 22px rgba(255,255,255,.9), inset 0 0 12px rgba(255,255,255,.6);
+    animation:sway 6s ease-in-out infinite; transition:transform .5s}
+  .flower:nth-child(odd){animation-delay:-2s}
+  .flower:nth-child(3n){animation-delay:-4s}
+  .flower::after{content:""; position:absolute; left:50%; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px;
+    border-radius:50%; background:radial-gradient(#e8c98a,#c9a86a)}
+  .flower:hover{transform:scale(1.08)}
+  .flower.opened{background:radial-gradient(circle at 50% 40%, #fff 0 30%, #fff5f8 55%, #f7d3dd 80%)}
+  @keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  .note{min-height:90px; max-width:520px; font-size:clamp(1.05rem,3vw,1.35rem); line-height:1.9; color:var(--ink);
+    opacity:0; transition:opacity .9s; margin-top:8px}
+  .note.show{opacity:1}
+
+  /* Story */
+  .story p{font-size:clamp(1.1rem,3vw,1.45rem); line-height:2.1; max-width:620px; margin:10px auto; opacity:0; transition:opacity 1.4s}
+  .story p.show{opacity:1}
+  .story .hl{color:#b0788c; font-style:italic; margin-top:22px}
+
+  /* Envelope & letter */
+  .env-wrap{position:relative; width:min(86vw,460px); height:260px; cursor:pointer; margin:0 auto; perspective:900px}
+  .envelope{position:absolute; inset:0; background:linear-gradient(160deg,#fff,#f7eee9); border-radius:8px;
+    box-shadow:0 18px 40px rgba(150,110,120,.25); z-index:3; transition:transform 1s}
+  .envelope::before{content:""; position:absolute; left:0; right:0; top:0; height:50%; background:#f9ecef;
+    clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; transition:transform 1s; border-radius:8px 8px 0 0}
+  .env-wrap.open .envelope::before{transform:rotateX(180deg); z-index:0}
+  .ribbon{position:absolute; left:50%; top:0; bottom:0; width:12px; margin-left:-6px; background:#f0b6c6; opacity:.7}
+  .seal{position:absolute; left:50%; top:45%; width:70px; height:70px; margin:-35px 0 0 -35px; border-radius:50%;
+    background:radial-gradient(circle at 50% 40%,#fff 0 25%,#fbe3ea 55%,#f2b8c8); box-shadow:0 0 12px rgba(255,255,255,.9);
+    transition:opacity .6s}
+  .env-wrap.open .seal{opacity:0}
+  .paper{position:absolute; left:6%; right:6%; top:8%; height:84%; background:#fffdf9; border-radius:4px; z-index:2;
+    box-shadow:0 6px 20px rgba(120,90,100,.15); padding:26px 22px; text-align:right; overflow:hidden;
+    transform:translateY(0); opacity:0; transition:all 1.4s ease; pointer-events:none}
+  .env-wrap.open .paper{transform:translateY(-90px); opacity:1}
+  .letter-view{position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:24px; z-index:10; background:rgba(253,250,245,.92)}
+  .letter-view.show{display:flex}
+  .letter-text{max-width:600px; font-size:clamp(1.05rem,3vw,1.4rem); line-height:2.1; white-space:pre-wrap; color:var(--ink); text-align:right}
+  .letter-view .btn{position:fixed; bottom:40px; left:50%; transform:translateX(-50%)}
+
+  /* Final */
+  .choices{display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin-top:26px}
+  .choices .btn{margin-top:0}
+  .reply{margin-top:22px; min-height:40px; font-size:1.2rem; color:#a77a88; transition:opacity .8s; opacity:0}
+  .reply.show{opacity:1}
+
+  /* Ambient */
+  .petal{position:fixed; top:-40px; width:18px; height:24px; border-radius:50% 0 50% 0; pointer-events:none; z-index:1;
+    background:linear-gradient(135deg,#fff,#f6c6d4); opacity:.8; animation:fall linear infinite}
+  @keyframes fall{to{transform:translate(120px,105vh) rotate(540deg)}}
+  .butterfly{position:fixed; width:14px; height:10px; background:#fff; border-radius:50%; z-index:1; pointer-events:none;
+    box-shadow:0 0 8px rgba(255,255,255,.9); animation:flutter 9s ease-in-out infinite}
+  @keyframes flutter{0%{transform:translate(0,0)}25%{transform:translate(60px,-40px)}50%{transform:translate(-30px,-80px)}75%{transform:translate(40px,-20px)}100%{transform:translate(0,0)}}
+
+  #music{position:fixed; top:16px; left:16px; z-index:20; width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--gold); background:rgba(255,255,255,.7); cursor:pointer; font-size:18px; color:#8e7448}
+  @media (max-width:520px){ .garden{grid-template-columns:repeat(2,auto)} .flower{width:74px;height:74px} }
+</style>
+</head>
+<body>
+
+<button id="music" title="موسيقى">♪</button>
+
+<!-- Ambient layers -->
+<div id="ambient"></div>
+
+<!-- 1. The Dream -->
+<section class="scene active" id="s-intro">
+  <div class="lotus" id="lotus1">
+    <div class="glow"></div>
+    <svg viewBox="0 0 200 200">
+      <g class="core"><circle cx="100" cy="150" r="12" fill="#fff6dc"/></g>
+      <g id="petals1"></g>
+    </svg>
+  </div>
+  <div class="title-glyph" id="glyph">DREAMS OF ESRAA</div>
+  <p class="lead fade" id="intro-text" style="margin-top:20px"></p>
+  <button class="btn fade" id="btn-start" hidden>ابدئي الحلم 🤍</button>
+</section>
+
+<!-- 2. Garden -->
+<section class="scene" id="s-garden">
+  <h1 style="font-size:clamp(1.6rem,5vw,2.4rem)">حديقة إسراء</h1>
+  <div class="garden" id="garden"></div>
+  <div class="note" id="note"></div>
+  <button class="btn" id="btn-to-story">أكملي الحكاية</button>
+</section>
+
+<!-- 3. Story -->
+<section class="scene" id="s-story">
+  <h1 style="font-size:clamp(1.5rem,4.5vw,2.2rem)">بعض التفاصيل لا تُنسى</h1>
+  <div class="story" id="story-body"></div>
+  <button class="btn" id="btn-to-confession" hidden>افتحي الرسالة</button>
+</section>
+
+<!-- 4. Confession -->
+<section class="scene" id="s-confession">
+  <div class="env-wrap" id="envelope">
+    <div class="paper"></div>
+    <div class="envelope"></div>
+    <div class="ribbon"></div>
+    <div class="seal"></div>
+  </div>
+  <p class="lead" style="font-size:1.1rem;margin-top:30px;opacity:.8" id="env-hint">اضغطي على الظرف</p>
+</section>
+
+<div class="letter-view" id="letter-view">
+  <div class="letter-text" id="letter-text"></div>
+  <button class="btn" id="btn-letter-next" hidden>وبعدين؟</button>
+</div>
+
+<!-- 5. Final Surprise -->
+<section class="scene" id="s-final">
+  <div class="lotus" id="lotus2">
+    <div class="glow"></div>
+    <svg viewBox="0 0 200 200">
+      <g class="core"><circle cx="100" cy="150" r="12" fill="#fff6dc"/></g>
+      <g id="petals2"></g>
+    </svg>
+  </div>
+  <p class="lead" id="question" style="margin-top:22px;font-size:clamp(1.2rem,3.5vw,1.7rem)"></p>
+  <div class="choices" id="choices" hidden></div>
+  <div class="reply" id="reply"></div>
+</section>
+
+<script>
+/* ===== Content (edit here) ===== */
+const CONFIG = {
+  intro: "إلى إسراء...\nهناك أشخاص يدخلون حياتنا بهدوء، لكنهم يتركون بداخلنا شعورًا لا يشبه أي شيء آخر.",
+  flowers: [
+    "وجودك بيضيف لليوم حاجة جميلة.",
+    "ابتسامتك من التفاصيل اللي ممكن تغير يوم كامل.",
+    "في أشخاص جمالهم مش بس في شكلهم، لكن في روحهم.",
+    "يمكن الكلام بسيط، لكن الشعور أكبر من الكلام.",
+    "أتمنى دايمًا أشوفك سعيدة وتحققي كل أحلامك.",
+    "في كلام كتير لسه مستخبي، ويمكن جه الوقت إنه يتقال."
+  ],
+  story: [
+    "أحيانًا لا نعرف لماذا تصبح بعض التفاصيل جميلة فجأة، ربما بسبب شخص معين، أو ابتسامة عابرة، أو حديث بسيط يظل في ذاكرتنا.",
+  ],
+  storyLine: "ويمكن تكوني يا إسراء واحدة من أجمل التفاصيل دي.",
+  letter: "إلى إسراء...\n\nيمكن الكلام ده يكون مفاجأة ليكي، ويمكن متكونيش متوقعة إنك تقري كلام زي ده.\n\nبس حبيت أكون صريح وأقولك إنك بقيتي شخص مميز بالنسبالي.\n\nوجودك وطريقتك وابتسامتك من الحاجات اللي بقيت ألاحظها وأفرح بيها.\n\nأنا مش عارف الأيام ممكن تخبيلنا إيه، لكن حبيت أقولك إن عندي مشاعر جميلة ناحيتك، وحبيت تعرفيها بكل صراحة وهدوء.\n\nمش مستني منك رد معين، ولا عاوز أحطك في موقف محرج، كل اللي يهمني إنك تكوني مبسوطة ومرتاحة.\n\nبعض المشاعر الجميلة تستحق إنها تتقال.",
+  question: "إسراء... هل ممكن ندي لحكاية جميلة فرصة تبدأ؟",
+  choices: [
+    { label: "خلينا نشوف الأيام هتخبيلنا إيه 🤍", reply: "ماشي يا إسراء، الأيام هتقول كلمتها 🤍" },
+    { label: "ابتسمت بسبب المفاجأة 🌸", reply: "فرحتني إنك ابتسمتي 🌸" },
+    { label: "محتاجة أفكر شوية", reply: "خدي وقتك، مفيش استعجال خالص 🤍" }
+  ]
+};
+
+/* ===== Helpers ===== */
+const $ = s => document.querySelector(s);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function go(id){
+  document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.id === id));
+  if (id === 'story') runStory();
+  if (id === 'final') runFinal();
+}
+
+function typeText(el, text, speed = 45){
+  return new Promise(resolve => {
+    el.textContent = '';
+    let i = 0;
+    const chars = [...text];
+    const t = setInterval(() => {
+      el.textContent += chars[i++];
+      if (i >= chars.length){ clearInterval(t); resolve(); }
+    }, speed);
+  });
+}
+
+function buildPetals(groupId){
+  const g = $(groupId);
+  const rot = [-72,-36,0,36,72];
+  rot.forEach((r,idx) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    e.setAttribute('cx',100); e.setAttribute('cy',95); e.setAttribute('rx',26); e.setAttribute('ry',62);
+    e.setAttribute('fill', idx % 2 ? '#fff' : '#fbeaf0');
+    e.setAttribute('stroke','#f2c4d1'); e.setAttribute('stroke-width','0.6');
+    e.setAttribute('class','p c');
+    e.style.setProperty('--r', r + 'deg');
+    e.style.transitionDelay = (idx * 0.12) + 's';
+    g.appendChild(e);
+  });
+  // inner petals
+  [-30,30].forEach((r,idx) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+    e.setAttribute('cx',100); e.setAttribute('cy',110); e.setAttribute('rx',16); e.setAttribute('ry',40);
+    e.setAttribute('fill','#fff'); e.setAttribute('class','p c');
+    e.style.setProperty('--r', r + 'deg');
+    g.appendChild(e);
+  });
+}
+
+function openLotus(id){ $(id).classList.add('open'); }
+
+/* ===== Scene 1 ===== */
+buildPetals('#petals1');
+buildPetals('#petals2');
+(async function intro(){
+  await wait(600);
+  $('#glyph').classList.add('show');
+  await wait(1200);
+  $('#intro-text').textContent = CONFIG.intro;
+  $('#intro-text').classList.add('show');
+  await wait(1600);
+  $('#btn-start').hidden = false;
+  requestAnimationFrame(() => $('#btn-start').classList.add('show'));
+})();
+
+$('#btn-start').addEventListener('click', async () => {
+  openLotus('#lotus1');
+  await wait(2200);
+  go('s-garden' === '' ? '' : 's-garden');
+  buildGarden();
+});
+
+/* ===== Scene 2 ===== */
+function buildGarden(){
+  const g = $('#garden');
+  if (g.children.length) return;
+  CONFIG.flowers.forEach((msg, i) => {
+    const b = document.createElement('button');
+    b.className = 'flower';
+    b.setAttribute('aria-label', 'زهرة ' + (i + 1));
+    b.addEventListener('click', () => {
+      b.classList.add('opened');
+      const note = $('#note');
+      note.classList.remove('show');
+      setTimeout(() => { note.textContent = msg; note.classList.add('show'); }, 250);
+    });
+    g.appendChild(b);
+  });
+}
+$('#btn-to-story').addEventListener('click', () => go('s-story'));
+
+/* ===== Scene 3 ===== */
+let storyRan = false;
+async function runStory(){
+  if (storyRan) return; storyRan = true;
+  const body = $('#story-body');
+  CONFIG.story.forEach(t => {
+    const p = document.createElement('p'); p.textContent = t; body.appendChild(p);
+  });
+  const hl = document.createElement('p'); hl.className = 'hl'; hl.textContent = CONFIG.storyLine;
+  body.appendChild(hl);
+  for (const p of body.querySelectorAll('p')){
+    await wait(900); p.classList.add('show');
+  }
+  await wait(1200);
+  $('#btn-to-confession').hidden = false;
+}
+$('#btn-to-confession').addEventListener('click', () => go('s-confession'));
+
+/* ===== Scene 4 ===== */
+let envOpened = false;
+$('#envelope').addEventListener('click', async () => {
+  if (envOpened) return; envOpened = true;
+  $('#envelope').classList.add('open');
+  $('#env-hint').style.opacity = 0;
+  await wait(1400);
+  $('#letter-view').classList.add('show');
+  await typeText($('#letter-text'), CONFIG.letter, 40);
+  $('#btn-letter-next').hidden = false;
+});
+$('#btn-letter-next').addEventListener('click', () => {
+  $('#letter-view').classList.remove('show');
+  go('s-final');
+});
+
+/* ===== Scene 5 ===== */
+let finalRan = false;
+async function runFinal(){
+  if (finalRan) return; finalRan = true;
+  await wait(400);
+  openLotus('#lotus2');
+  await wait(2200);
+  await typeText($('#question'), CONFIG.question, 60);
+  const box = $('#choices');
+  box.hidden = false;
+  CONFIG.choices.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'btn'; b.textContent = c.label;
+    b.addEventListener('click', () => {
+      const r = $('#reply');
+      r.classList.remove('show');
+      setTimeout(() => { r.textContent = c.reply; r.classList.add('show'); }, 300);
+    });
+    box.appendChild(b);
+  });
+}
+
+/* ===== Ambient: petals & butterflies ===== */
+(function ambient(){
+  const host = $('#ambient');
+  for (let i = 0; i < 16; i++){
+    const p = document.createElement('div'); p.className = 'petal';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (9 + Math.random() * 8) + 's';
+    p.style.animationDelay = (-Math.random() * 14) + 's';
+    p.style.opacity = (0.4 + Math.random() * 0.5).toFixed(2);
+    host.appendChild(p);
+  }
+  for (let i = 0; i < 3; i++){
+    const b = document.createElement('div'); b.className = 'butterfly';
+    b.style.left = (15 + Math.random() * 70) + 'vw';
+    b.style.top = (20 + Math.random() * 60) + 'vh';
+    b.style.animationDelay = (-Math.random() * 9) + 's';
+    host.appendChild(b);
+  }
+})();
+
+/* ===== Music (generated soft piano-like tones, no file needed) ===== */
+let audioCtx = null, musicTimer = null, musicOn = false;
+const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 987.77, 1046.5];
+function playNote(freq){
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, audioCtx.currentTime);
+  g.gain.linearRampToValueAtTime(0.09, audioCtx.currentTime + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.8);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + 2.9);
+}
+$('#music').addEventListener('click', () => {
+  if (!musicOn){
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume();
+    musicOn = true;
+    playNote(NOTES[Math.floor(Math.random() * 4)]);
+    musicTimer = setInterval(() => playNote(NOTES[Math.floor(Math.random() * NOTES.length)]), 1400);
+    $('#music').textContent = '❚❚';
+  } else {
+    musicOn = false; clearInterval(musicTimer);
+    $('#music').textContent = '♪';
+  }
+});
+</script>
+</body>
+</html>
